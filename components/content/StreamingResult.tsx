@@ -600,6 +600,7 @@ export const StreamingResult = ({
     }
   };
 
+  const [resultWidth] = useState(() => Math.max(300, anchor.getBoundingClientRect().width || 420));
   const hasFooterContent = Boolean(modelName) || (!isError && isComplete);
   // Reserve footer space always (no layout jump); only reveal content on hover.
   const isFooterVisible = hasFooterContent;
@@ -635,7 +636,7 @@ export const StreamingResult = ({
         border: '1px solid rgba(0, 0, 0, 0.1)',
         borderRadius: isSidebar ? 0 : '16px',
         boxSizing: 'border-box',
-        width: isSidebar ? 'min(420px, 100vw)' : isDialogue ? '480px' : '420px',
+        width: isSidebar ? 'min(420px, 100vw)' : isDialogue ? '480px' : `${resultWidth}px`,
         minWidth: isSidebar ? 0 : 'min(300px, calc(100vw - 20px))',
         maxWidth: isSidebar ? '100vw' : 'calc(100vw - 20px)',
         height: isSidebar ? '100dvh' : undefined,
