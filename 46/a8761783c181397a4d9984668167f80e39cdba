@@ -1,0 +1,20 @@
+package.json
+  h_18676a549cd52a 4
+components/content/StreamingResult.test.ts
+  h_18676a549cd52a 19,31,42-66
+components/content/StreamingResult.tsx
+  h_18676a549cd52a 603,639
+scripts/regenerate/verify-ui.cjs
+  h_18676a549cd52a 14,30,179-217
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "46a8761783c181397a4d9984668167f80e39cdba",
+  "prompts": {},
+  "humans": {
+    "h_18676a549cd52a": {
+      "author": "samanhappy <samanhappy@gmail.com>"
+    }
+  }
+}
