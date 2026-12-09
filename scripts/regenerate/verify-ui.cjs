@@ -11,6 +11,7 @@ const { createServer } = require('node:http');
   const artifacts = path.join(root, 'build/regenerate-report');
   fs.mkdirSync(artifacts, { recursive: true });
   const requests = [];
+  let responseText = '你好，世界。';
   const server = createServer(async (req, res) => {
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Headers', '*');
@@ -26,7 +27,7 @@ const { createServer } = require('node:http');
       );
       setTimeout(() => {
         res.end(
-          `data: ${JSON.stringify({ model: 'local-test-model', choices: [{ delta: { content: '你好，世界。' } }] })}\n\ndata: [DONE]\n\n`
+          `data: ${JSON.stringify({ model: 'local-test-model', choices: [{ delta: { content: responseText } }] })}\n\ndata: [DONE]\n\n`
         );
       }, 1200);
       return;
@@ -175,6 +176,45 @@ const { createServer } = require('node:http');
     ]);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.screenshot({ path: path.join(artifacts, '06-chat-sidebar-mobile.png') });
+    await panel.getByRole('button', { name: 'Close', exact: true }).click();
+    for (const [selectionWidth, viewportWidth] of [
+      [80, 1280],
+      [700, 1280],
+      [700, 390],
+    ]) {
+      await page.setViewportSize({ width: viewportWidth, height: 844 });
+      responseText = '端到端测试、属性测试和差分测试让编程智能体用证据验证自己的工作。'.repeat(12);
+      const sourceWidth = await page.locator('#source').evaluate((element, width) => {
+        element.style.width = `${width}px`;
+        element.textContent = 'Testing agents with evidence. '.repeat(8);
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        getSelection().removeAllRanges();
+        getSelection().addRange(range);
+        element.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+        return range.getBoundingClientRect().width;
+      }, selectionWidth);
+      await page.getByRole('button', { name: 'Translate', exact: true }).click();
+      await panel.waitFor();
+      const openingWidth = await panel.evaluate((element) => element.offsetWidth);
+      await regenerate.waitFor();
+      await panel.evaluate((element) =>
+        Promise.all(element.getAnimations().map((animation) => animation.finished))
+      );
+      const resultBounds = await panel.boundingBox();
+      const resultWidth = await panel.evaluate((element) => element.offsetWidth);
+      const expectedWidth = Math.min(Math.max(300, sourceWidth), viewportWidth - 20);
+      assert.ok(
+        Math.abs(openingWidth - expectedWidth) < 1,
+        `Expected ${expectedWidth}px on open, got ${openingWidth}px`
+      );
+      assert.equal(resultWidth, openingWidth, 'Width must not change while streaming');
+      assert.ok(resultBounds.x >= 9 && resultBounds.x + resultBounds.width <= viewportWidth - 9);
+      await page.screenshot({
+        path: path.join(artifacts, `width-${selectionWidth}-${viewportWidth}.png`),
+      });
+      await panel.getByRole('button', { name: 'Close', exact: true }).click();
+    }
     fs.writeFileSync(
       path.join(artifacts, 'results.json'),
       JSON.stringify(

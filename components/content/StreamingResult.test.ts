@@ -16,7 +16,7 @@ describe('StreamingResult dictionary action', () => {
   });
 });
 
-const renderResult = (isDialogue: boolean) =>
+const renderResult = (isDialogue: boolean, selectionWidth = 0) =>
   renderToStaticMarkup(
     React.createElement(StreamingResult, {
       title: 'Chat',
@@ -28,7 +28,7 @@ const renderResult = (isDialogue: boolean) =>
           top: 0,
           right: 0,
           bottom: 0,
-          width: 0,
+          width: selectionWidth,
           height: 0,
           toJSON: () => ({}),
         }),
@@ -38,6 +38,31 @@ const renderResult = (isDialogue: boolean) =>
       onClose: () => {},
     })
   );
+
+describe('action result width', () => {
+  it('uses the selection width even before any result content arrives', () => {
+    const markup = renderResult(false, 700);
+    expect(markup).toContain('width:700px');
+    expect(markup).toContain('max-width:calc(100vw - 20px)');
+    expect(markup).not.toContain('width:max-content');
+  });
+
+  it('preserves a usable minimum for short selections', () => {
+    const markup = renderResult(false, 80);
+    expect(markup).toContain('width:300px');
+    expect(markup).toContain('min-width:min(300px, calc(100vw - 20px))');
+  });
+
+  it('uses the previous width when the anchor has no width', () => {
+    expect(renderResult(false)).toContain('width:420px');
+  });
+
+  it('keeps dialogue width independent of the selection', () => {
+    const markup = renderResult(true, 700);
+    expect(markup).toContain('width:480px');
+    expect(markup).toContain('max-width:calc(100vw - 20px)');
+  });
+});
 
 describe('conversation display controls', () => {
   it('offers sidebar display for inline conversations', () => {
